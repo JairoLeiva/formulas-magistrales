@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pacientes: registrar, listar, editar y eliminar (crud completo). -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<f:metadata>
+    <f:viewParam name="id" value="#{pacienteBean.id}"/>
+    <f:viewAction action="#{pacienteBean.cargar}"/>
+</f:metadata>
+<h:head>
+    <title>Pacientes - Fórmulas Magistrales</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+<h:body>
+<div class="layout">
+    <ui:include src="/jsp/topbar.xhtml"><ui:param name="pagina" value="pacientes"/></ui:include>
+
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                <h1 class="page-title">Pacientes</h1>
+                <p class="page-subtitle">Personas atendidas y a las que se asigna cada fórmula</p>
+            </div>
+        </header>
+
+        <h:panelGroup rendered="#{not empty pacienteBean.errores}">
+            <div class="alert alert-error">
+                <ui:repeat value="#{pacienteBean.errores}" var="e">
+                    <div>#{e}</div>
+                </ui:repeat>
+            </div>
+        </h:panelGroup>
+
+        <div class="grid-2-tight">
+
+            <section class="card">
+                <h3 class="card-title">#{pacienteBean.editando ? 'Editar paciente' : 'Agregar paciente'}</h3>
+                <h:form>
+                    <h:inputHidden value="#{pacienteBean.id}"/>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dni">DNI</label>
+                            <h:inputText id="dni" value="#{pacienteBean.dni}" required="true" requiredMessage="El DNI es obligatorio" maxlength="8"/>
+                        </div>
+                        <div class="form-group">
+                            <label for="edad">Edad</label>
+                            <h:inputText id="edad" value="#{pacienteBean.edad}" required="true" requiredMessage="La edad es obligatoria"/>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="nombres">Nombres</label>
+                        <h:inputText id="nombres" value="#{pacienteBean.nombres}" required="true" requiredMessage="Los nombres son obligatorios"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="apellidos">Apellidos</label>
+                        <h:inputText id="apellidos" value="#{pacienteBean.apellidos}" required="true" requiredMessage="Los apellidos son obligatorios"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono">Teléfono</label>
+                        <h:inputText id="telefono" value="#{pacienteBean.telefono}"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="tipoPiel">Tipo de piel</label>
+                        <h:selectOneMenu id="tipoPiel" value="#{pacienteBean.tipoPiel}">
+                            <f:selectItem itemValue="normal" itemLabel="Normal"/>
+                            <f:selectItem itemValue="grasa" itemLabel="Grasa"/>
+                            <f:selectItem itemValue="seca" itemLabel="Seca"/>
+                            <f:selectItem itemValue="mixta" itemLabel="Mixta"/>
+                            <f:selectItem itemValue="sensible" itemLabel="Sensible"/>
+                        </h:selectOneMenu>
+                    </div>
+                    <div class="form-group">
+                        <label for="alergias">Alergias</label>
+                        <h:inputTextarea id="alergias" value="#{pacienteBean.alergias}" rows="2"/>
+                    </div>
+                    <div class="form-actions">
+                        <h:commandButton value="#{pacienteBean.editando ? 'Actualizar paciente' : 'Guardar paciente'}" action="#{pacienteBean.guardar}" styleClass="btn btn-primary"/>
+                        <h:panelGroup rendered="#{pacienteBean.editando}">
+                            <a class="btn btn-outline" href="#{request.contextPath}/pacientes.xhtml">Cancelar</a>
+                        </h:panelGroup>
+                    </div>
+                </h:form>
+            </section>
+
+            <section class="card">
+                <h3 class="card-title">Listado</h3>
+
+                <h:panelGroup rendered="#{empty pacienteBean.pacientes}">
+                    <p class="muted">Aún no hay pacientes registrados.</p>
+                </h:panelGroup>
+
+                <h:form rendered="#{not empty pacienteBean.pacientes}">
+                    <h:dataTable value="#{pacienteBean.pacientes}" var="p">
+                        <h:column><f:facet name="header">DNI</f:facet>#{p.dni}</h:column>
+                        <h:column><f:facet name="header">Nombre</f:facet>#{p.nombreCompleto}</h:column>
+                        <h:column><f:facet name="header">Edad</f:facet>#{p.edad}</h:column>
+                        <h:column><f:facet name="header">Piel</f:facet><span class="badge badge-listo">#{p.tipoPiel}</span></h:column>
+                        <h:column>
+                            <f:facet name="header">Acciones</f:facet>
+                            <div class="actions-cell">
+                                <a class="btn btn-outline btn-sm" href="#{request.contextPath}/pacientes.xhtml?id=#{p.id}">Editar</a>
+                                <h:commandButton value="Eliminar" action="#{pacienteBean.eliminar(p.id)}" styleClass="btn btn-danger btn-sm"
+                                                 onclick="return confirm('¿Eliminar este paciente?');"/>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+                </h:form>
+            </section>
+
+        </div>
+
+    </main>
+</div>
+</h:body>
+</html>

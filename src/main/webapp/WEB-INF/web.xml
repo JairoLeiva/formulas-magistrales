@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- este archivo es configuracion web protegida. define parametros generales del despliegue
+     y registra el FacesServlet, que es el que procesa todas las paginas .xhtml. -->
 <web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
@@ -6,10 +8,37 @@
     <display-name>Formulas Magistrales - Farmacia Dermatologica</display-name>
 
     <welcome-file-list>
-        <welcome-file>index.jsp</welcome-file>
+        <welcome-file>index.xhtml</welcome-file>
     </welcome-file-list>
 
     <session-config>
         <session-timeout>30</session-timeout>
     </session-config>
+
+    <error-page>
+        <error-code>404</error-code>
+        <location>/index.xhtml</location>
+    </error-page>
+
+    <!-- registro del servlet de JSF: toda peticion a *.xhtml pasa por aqui -->
+    <servlet>
+        <servlet-name>Faces Servlet</servlet-name>
+        <servlet-class>javax.faces.webapp.FacesServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>Faces Servlet</servlet-name>
+        <url-pattern>*.xhtml</url-pattern>
+    </servlet-mapping>
+
+    <context-param>
+        <param-name>javax.faces.PROJECT_STAGE</param-name>
+        <param-value>Development</param-value>
+    </context-param>
+
+    <!-- registra el bundle de mensajes para poder usar #{msg['clave']} en los xhtml -->
+    <context-param>
+        <param-name>javax.faces.application.SUPPORTED_LOCALES</param-name>
+        <param-value>es</param-value>
+    </context-param>
 </web-app>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edicion de los datos generales de una formula ya creada (no toca insumos ni estado). -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<f:metadata>
+    <f:viewParam name="id" value="#{formulaBean.id}"/>
+    <f:viewAction action="#{formulaBean.cargarEditar}"/>
+</f:metadata>
+<h:head>
+    <title>Editar fórmula - Fórmulas Magistrales</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+<h:body>
+<div class="layout">
+    <ui:include src="/jsp/topbar.xhtml"><ui:param name="pagina" value="formulas"/></ui:include>
+
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                <h1 class="page-title">Editar fórmula</h1>
+                <p class="page-subtitle">Datos generales de la preparación</p>
+            </div>
+        </header>
+
+        <h:panelGroup rendered="#{not empty formulaBean.errores}">
+            <div class="alert alert-error">
+                <ui:repeat value="#{formulaBean.errores}" var="e">
+                    <div>#{e}</div>
+                </ui:repeat>
+            </div>
+        </h:panelGroup>
+
+        <section class="card" style="max-width:640px;">
+            <h:form>
+                <h:inputHidden value="#{formulaBean.id}"/>
+                <div class="form-group">
+                    <label for="paciente">Paciente</label>
+                    <h:selectOneMenu id="paciente" value="#{formulaBean.idPacienteSeleccionado}">
+                        <f:selectItem itemValue="#{null}" itemLabel="-- Seleccione --"/>
+                        <f:selectItems value="#{formulaBean.pacientesDisponibles}" var="p" itemValue="#{p.id}" itemLabel="#{p.nombreCompleto} (DNI #{p.dni})"/>
+                    </h:selectOneMenu>
+                </div>
+                <div class="form-group">
+                    <label for="nombre">Nombre del preparado</label>
+                    <h:inputText id="nombre" value="#{formulaBean.nombre}" required="true" requiredMessage="El nombre es obligatorio"/>
+                </div>
+                <div class="form-group">
+                    <label for="descripcion">Descripción</label>
+                    <h:inputTextarea id="descripcion" value="#{formulaBean.descripcion}" rows="2"/>
+                </div>
+                <div class="form-group">
+                    <label for="indicaciones">Indicaciones</label>
+                    <h:inputTextarea id="indicaciones" value="#{formulaBean.indicaciones}" rows="2"/>
+                </div>
+                <div class="form-group">
+                    <label for="fechaEntrega">Fecha de entrega estimada (opcional, AAAA-MM-DD)</label>
+                    <h:inputText id="fechaEntrega" value="#{formulaBean.fechaEntrega}"/>
+                </div>
+                <div class="form-actions">
+                    <h:commandButton value="Guardar cambios" action="#{formulaBean.actualizarDatos}" styleClass="btn btn-primary"/>
+                    <a class="btn btn-outline" href="#{request.contextPath}/formula_detalle.xhtml?id=#{formulaBean.id}">Cancelar</a>
+                </div>
+            </h:form>
+        </section>
+
+    </main>
+</div>
+</h:body>
+</html>

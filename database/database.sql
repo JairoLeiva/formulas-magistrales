@@ -1,4 +1,4 @@
--- este archivo crea la base de datos, las tablas y datos de prueba.
+-- este archivo crea la base de datos, las tablas y datos de prueba para la exposicion.
 -- ============================================================
 -- BASE DE DATOS: farmacia_magistral
 -- Sistema de Formulas Magistrales Dermatologicas
@@ -45,8 +45,12 @@ CREATE TABLE formulas (
     id_usuario_creador INT NOT NULL,
     estado VARCHAR(20) DEFAULT 'en_proceso',
     progreso INT DEFAULT 10,
+    stock_descontado BOOLEAN DEFAULT FALSE,
     fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    -- fecha estimada en la que se debe entregar la formula al paciente (opcional).
+    -- junto con fecha_creacion (orden de llegada) permite saber a quien atender primero.
+    fecha_entrega DATE NULL,
     FOREIGN KEY (id_paciente) REFERENCES pacientes(id),
     FOREIGN KEY (id_usuario_creador) REFERENCES usuarios(id)
 );
@@ -91,19 +95,19 @@ INSERT INTO insumos (nombre, descripcion, stock_gramos, unidad) VALUES
 ('Urea', 'Hidratante, queratolitico', 300.00, 'g'),
 ('Pantenol', 'Reparador, calmante', 130.00, 'g');
 
-INSERT INTO formulas (codigo, nombre, descripcion, indicaciones, id_paciente, id_usuario_creador, estado, progreso) VALUES
+INSERT INTO formulas (codigo, nombre, descripcion, indicaciones, id_paciente, id_usuario_creador, estado, progreso, fecha_entrega) VALUES
 ('FM-001', 'Crema aclarante nocturna', 'Crema con efecto despigmentante para manchas faciales',
  'Aplicar en rostro limpio cada noche. Usar protector solar al dia siguiente.',
- 1, 1, 'entregado', 100),
+ 1, 1, 'entregado', 100, '2026-07-10'),
 ('FM-002', 'Locion anti-acne purificante', 'Locion para piel grasa con tendencia acneica',
  'Aplicar 2 veces al dia con algodon despues de limpiar el rostro.',
- 2, 1, 'listo', 100),
+ 2, 1, 'listo', 100, '2026-07-18'),
 ('FM-003', 'Crema antiedad con retinol', 'Tratamiento antiedad de uso nocturno',
  'Aplicar en rostro y cuello cada noche. Comenzar gradualmente.',
- 3, 1, 'en_preparacion', 60),
+ 3, 1, 'en_preparacion', 60, '2026-07-22'),
 ('FM-004', 'Crema despigmentante intensiva', 'Tratamiento despigmentante intensivo',
  'Aplicar solo de noche en zonas pigmentadas. Estricto uso de SPF50.',
- 4, 1, 'en_proceso', 20);
+ 4, 1, 'en_proceso', 20, '2026-07-25');
 
 INSERT INTO formula_detalle (id_formula, id_insumo, cantidad, unidad) VALUES
 (1, 3, 5.00, 'g'), (1, 5, 10.00, 'g'), (1, 10, 35.00, 'g'),

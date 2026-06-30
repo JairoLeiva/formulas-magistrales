@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- listado general de formulas magistrales, con acceso a ver detalle y eliminar. -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<f:metadata>
+    <f:viewAction action="#{formulaBean.cargarListar}"/>
+</f:metadata>
+<h:head>
+    <title>Fórmulas - Fórmulas Magistrales</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+<h:body>
+<div class="layout">
+    <ui:include src="/jsp/topbar.xhtml"><ui:param name="pagina" value="formulas"/></ui:include>
+
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                <h1 class="page-title">Fórmulas magistrales</h1>
+                <p class="page-subtitle">Ordenadas por orden de llegada</p>
+            </div>
+            <a class="btn btn-primary" href="#{request.contextPath}/formula_crear.xhtml">+ Nueva fórmula</a>
+        </header>
+
+        <section class="card">
+            <h:panelGroup rendered="#{empty formulaBean.formulas}">
+                <p class="muted">Aún no hay fórmulas registradas.</p>
+            </h:panelGroup>
+
+            <h:form rendered="#{not empty formulaBean.formulas}">
+                <h:dataTable value="#{formulaBean.formulas}" var="f">
+                    <h:column><f:facet name="header">Código</f:facet><strong>#{f.codigo}</strong></h:column>
+                    <h:column><f:facet name="header">Producto</f:facet>#{f.nombre}</h:column>
+                    <h:column><f:facet name="header">Paciente</f:facet>#{f.nombrePaciente}</h:column>
+                    <h:column>
+                        <f:facet name="header">Estado</f:facet>
+                        <span class="badge badge-#{f.estado}">#{f.estadoLabel}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Progreso</f:facet>
+                        <div class="progress" style="min-width:120px;"><div class="progress-bar" style="width:#{f.progreso}%"/></div>
+                        <small class="muted">#{f.progreso}%</small>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Entrega</f:facet>
+                        <h:outputText value="#{f.fechaEntrega}" rendered="#{not empty f.fechaEntrega}"/>
+                        <h:panelGroup rendered="#{empty f.fechaEntrega}"><span class="muted">—</span></h:panelGroup>
+                        <h:panelGroup rendered="#{f.entregaAtrasada}">
+                            <span class="badge badge-en_proceso" style="margin-left:6px;">Atrasada</span>
+                        </h:panelGroup>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Acciones</f:facet>
+                        <div class="actions-cell">
+                            <a class="btn btn-outline btn-sm" href="#{request.contextPath}/formula_detalle.xhtml?id=#{f.id}">Ver</a>
+                            <h:commandButton value="Eliminar" action="#{formulaBean.eliminar(f.id)}" styleClass="btn btn-danger btn-sm"
+                                             onclick="return confirm('¿Eliminar esta fórmula?');"/>
+                        </div>
+                    </h:column>
+                </h:dataTable>
+            </h:form>
+        </section>
+
+    </main>
+</div>
+</h:body>
+</html>

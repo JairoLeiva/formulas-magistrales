@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- stock de insumos: listar, crear, editar y eliminar (crud completo). -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<f:metadata>
+    <f:viewParam name="id" value="#{insumoBean.id}"/>
+    <f:viewAction action="#{insumoBean.cargar}"/>
+</f:metadata>
+<h:head>
+    <title>Insumos - Fórmulas Magistrales</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+<h:body>
+<div class="layout">
+    <ui:include src="/jsp/topbar.xhtml"><ui:param name="pagina" value="insumos"/></ui:include>
+
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                <h1 class="page-title">Insumos / Stock</h1>
+                <p class="page-subtitle">Componentes activos disponibles</p>
+            </div>
+        </header>
+
+        <h:panelGroup rendered="#{not empty insumoBean.errores}">
+            <div class="alert alert-error">
+                <ui:repeat value="#{insumoBean.errores}" var="e">
+                    <div>#{e}</div>
+                </ui:repeat>
+            </div>
+        </h:panelGroup>
+
+        <div class="grid-2-tight">
+
+            <section class="card">
+                <h3 class="card-title">#{insumoBean.editando ? 'Editar insumo' : 'Agregar insumo'}</h3>
+                <h:form>
+                    <h:inputHidden value="#{insumoBean.id}"/>
+                    <div class="form-group">
+                        <label for="nombre">Nombre</label>
+                        <h:inputText id="nombre" value="#{insumoBean.nombre}" required="true" requiredMessage="El nombre es obligatorio"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="descripcion">Descripción</label>
+                        <h:inputTextarea id="descripcion" value="#{insumoBean.descripcion}" rows="2"/>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="stock">Stock</label>
+                            <h:inputText id="stock" value="#{insumoBean.stockGramos}" required="true" requiredMessage="El stock es obligatorio"/>
+                        </div>
+                        <div class="form-group">
+                            <label for="unidad">Unidad</label>
+                            <h:selectOneMenu id="unidad" value="#{insumoBean.unidad}">
+                                <f:selectItem itemValue="g" itemLabel="g"/>
+                                <f:selectItem itemValue="ml" itemLabel="ml"/>
+                            </h:selectOneMenu>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <h:commandButton value="#{insumoBean.editando ? 'Actualizar insumo' : 'Guardar insumo'}" action="#{insumoBean.guardar}" styleClass="btn btn-primary"/>
+                        <h:panelGroup rendered="#{insumoBean.editando}">
+                            <a class="btn btn-outline" href="#{request.contextPath}/insumos.xhtml">Cancelar</a>
+                        </h:panelGroup>
+                    </div>
+                </h:form>
+            </section>
+
+            <section class="card">
+                <h3 class="card-title">Listado</h3>
+
+                <h:panelGroup rendered="#{empty insumoBean.insumos}">
+                    <p class="muted">No hay insumos registrados.</p>
+                </h:panelGroup>
+
+                <h:form rendered="#{not empty insumoBean.insumos}">
+                    <h:dataTable value="#{insumoBean.insumos}" var="i">
+                        <h:column><f:facet name="header">Insumo</f:facet><strong>#{i.nombre}</strong></h:column>
+                        <h:column><f:facet name="header">Stock</f:facet>#{i.stockGramos}</h:column>
+                        <h:column><f:facet name="header">Unidad</f:facet>#{i.unidad}</h:column>
+                        <h:column>
+                            <f:facet name="header">Estado</f:facet>
+                            <h:panelGroup rendered="#{i.stockGramos lt 50}"><span class="badge badge-en_proceso">Stock bajo</span></h:panelGroup>
+                            <h:panelGroup rendered="#{i.stockGramos ge 50}"><span class="badge badge-entregado">Disponible</span></h:panelGroup>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Acciones</f:facet>
+                            <div class="actions-cell">
+                                <a class="btn btn-outline btn-sm" href="#{request.contextPath}/insumos.xhtml?id=#{i.id}">Editar</a>
+                                <h:commandButton value="Eliminar" action="#{insumoBean.eliminar(i.id)}" styleClass="btn btn-danger btn-sm"
+                                                 onclick="return confirm('¿Eliminar este insumo?');"/>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+                </h:form>
+            </section>
+
+        </div>
+
+    </main>
+</div>
+</h:body>
+</html>

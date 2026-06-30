@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- panel principal: contadores por estado y ultimas formulas registradas. -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<h:head>
+    <title>Dashboard - Fórmulas Magistrales</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+<h:body>
+<div class="layout">
+    <ui:include src="/jsp/topbar.xhtml"><ui:param name="pagina" value="dashboard"/></ui:include>
+
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Resumen de fórmulas magistrales</p>
+            </div>
+            <a class="btn btn-primary" href="#{request.contextPath}/formula_crear.xhtml">+ Nueva fórmula</a>
+        </header>
+
+        <div class="stats">
+            <div class="stat stat-proceso">
+                <div class="stat-label">En proceso</div>
+                <div class="stat-num">#{dashboardBean.contadores['en_proceso']}</div>
+            </div>
+            <div class="stat stat-preparacion">
+                <div class="stat-label">En preparación</div>
+                <div class="stat-num">#{dashboardBean.contadores['en_preparacion']}</div>
+            </div>
+            <div class="stat stat-listo">
+                <div class="stat-label">Listo</div>
+                <div class="stat-num">#{dashboardBean.contadores['listo']}</div>
+            </div>
+            <div class="stat stat-entregado">
+                <div class="stat-label">Entregado</div>
+                <div class="stat-num">#{dashboardBean.contadores['entregado']}</div>
+            </div>
+        </div>
+
+        <section class="card">
+            <h3 class="card-title">Próximas a entregar</h3>
+            <p class="muted" style="margin-top:-8px;">Ordenadas por orden de llegada</p>
+
+            <h:panelGroup rendered="#{empty dashboardBean.ultimasFormulas}">
+                <p class="muted">No hay fórmulas pendientes de entrega. Crea la primera con "Nueva fórmula".</p>
+            </h:panelGroup>
+
+            <h:dataTable value="#{dashboardBean.ultimasFormulas}" var="f" rendered="#{not empty dashboardBean.ultimasFormulas}">
+                <h:column>
+                    <f:facet name="header">Código</f:facet>
+                    <strong>#{f.codigo}</strong>
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Producto</f:facet>
+                    #{f.nombre}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Paciente</f:facet>
+                    #{f.nombrePaciente}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Estado</f:facet>
+                    <span class="badge badge-#{f.estado}">#{f.estadoLabel}</span>
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Progreso</f:facet>
+                    <div class="progress" style="min-width:120px;"><div class="progress-bar" style="width:#{f.progreso}%"/></div>
+                    <small class="muted">#{f.progreso}%</small>
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Entrega</f:facet>
+                    <h:outputText value="#{f.fechaEntrega}" rendered="#{not empty f.fechaEntrega}"/>
+                    <h:panelGroup rendered="#{empty f.fechaEntrega}"><span class="muted">—</span></h:panelGroup>
+                    <h:panelGroup rendered="#{f.entregaAtrasada}">
+                        <span class="badge badge-en_proceso" style="margin-left:6px;">Atrasada</span>
+                    </h:panelGroup>
+                </h:column>
+                <h:column>
+                    <f:facet name="header"></f:facet>
+                    <a class="btn btn-outline btn-sm" href="#{request.contextPath}/formula_detalle.xhtml?id=#{f.id}">Ver</a>
+                </h:column>
+            </h:dataTable>
+        </section>
+
+    </main>
+</div>
+</h:body>
+</html>

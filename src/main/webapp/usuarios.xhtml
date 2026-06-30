@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- administracion de usuarios del sistema, solo visible/accesible para el rol admin. -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<f:metadata>
+    <f:viewParam name="id" value="#{usuarioBean.id}"/>
+    <f:viewAction action="#{usuarioBean.cargar}"/>
+</f:metadata>
+<h:head>
+    <title>Usuarios - Fórmulas Magistrales</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+<h:body>
+<div class="layout">
+    <ui:include src="/jsp/topbar.xhtml"><ui:param name="pagina" value="usuarios"/></ui:include>
+
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                <h1 class="page-title">Usuarios</h1>
+                <p class="page-subtitle">Cuentas con acceso al sistema</p>
+            </div>
+        </header>
+
+        <h:panelGroup rendered="#{not empty usuarioBean.errores}">
+            <div class="alert alert-error">
+                <ui:repeat value="#{usuarioBean.errores}" var="e">
+                    <div>#{e}</div>
+                </ui:repeat>
+            </div>
+        </h:panelGroup>
+
+        <div class="grid-2-tight">
+
+            <section class="card">
+                <h3 class="card-title">#{usuarioBean.editando ? 'Editar usuario' : 'Agregar usuario'}</h3>
+                <h:form>
+                    <h:inputHidden value="#{usuarioBean.id}"/>
+                    <div class="form-group">
+                        <label for="username">Usuario</label>
+                        <h:inputText id="username" value="#{usuarioBean.username}" required="true" requiredMessage="El usuario es obligatorio"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="nombreCompleto">Nombre completo</label>
+                        <h:inputText id="nombreCompleto" value="#{usuarioBean.nombreCompleto}" required="true" requiredMessage="El nombre completo es obligatorio"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="rol">Rol</label>
+                        <h:selectOneMenu id="rol" value="#{usuarioBean.rol}">
+                            <f:selectItem itemValue="admin" itemLabel="Administrador"/>
+                            <f:selectItem itemValue="farmaceutico" itemLabel="Farmacéutico"/>
+                        </h:selectOneMenu>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">#{usuarioBean.editando ? 'Nueva contraseña (opcional)' : 'Contraseña'}</label>
+                        <h:inputSecret id="password" value="#{usuarioBean.password}" redisplay="false"/>
+                    </div>
+                    <div class="form-actions">
+                        <h:commandButton value="#{usuarioBean.editando ? 'Actualizar usuario' : 'Guardar usuario'}" action="#{usuarioBean.guardar}" styleClass="btn btn-primary"/>
+                        <h:panelGroup rendered="#{usuarioBean.editando}">
+                            <a class="btn btn-outline" href="#{request.contextPath}/usuarios.xhtml">Cancelar</a>
+                        </h:panelGroup>
+                    </div>
+                </h:form>
+            </section>
+
+            <section class="card">
+                <h3 class="card-title">Listado</h3>
+
+                <h:panelGroup rendered="#{empty usuarioBean.usuarios}">
+                    <p class="muted">No hay usuarios registrados.</p>
+                </h:panelGroup>
+
+                <h:form rendered="#{not empty usuarioBean.usuarios}">
+                    <h:dataTable value="#{usuarioBean.usuarios}" var="u">
+                        <h:column><f:facet name="header">Usuario</f:facet>#{u.username}</h:column>
+                        <h:column><f:facet name="header">Nombre completo</f:facet>#{u.nombreCompleto}</h:column>
+                        <h:column><f:facet name="header">Rol</f:facet><span class="badge badge-listo">#{u.rol}</span></h:column>
+                        <h:column>
+                            <f:facet name="header">Acciones</f:facet>
+                            <div class="actions-cell">
+                                <a class="btn btn-outline btn-sm" href="#{request.contextPath}/usuarios.xhtml?id=#{u.id}">Editar</a>
+                                <h:commandButton value="Eliminar" action="#{usuarioBean.eliminar(u.id)}" styleClass="btn btn-danger btn-sm"
+                                                 onclick="return confirm('¿Eliminar este usuario?');"/>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+                </h:form>
+            </section>
+
+        </div>
+
+    </main>
+</div>
+</h:body>
+</html>

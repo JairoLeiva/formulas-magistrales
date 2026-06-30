@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- registro de una nueva formula magistral: datos generales + lista dinamica de insumos -->
+<!-- (agregar/quitar fila via f:ajax, sin recargar la pagina completa). -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<f:metadata>
+    <f:viewAction action="#{formulaBean.cargarCrear}"/>
+</f:metadata>
+<h:head>
+    <title>Nueva fórmula - Fórmulas Magistrales</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+<h:body>
+<div class="layout">
+    <ui:include src="/jsp/topbar.xhtml"><ui:param name="pagina" value="formulas"/></ui:include>
+
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                <h1 class="page-title">Nueva fórmula magistral</h1>
+                <p class="page-subtitle">Registrar preparación y sus insumos</p>
+            </div>
+        </header>
+
+        <h:panelGroup rendered="#{not empty formulaBean.errores}">
+            <div class="alert alert-error">
+                <ui:repeat value="#{formulaBean.errores}" var="e">
+                    <div>#{e}</div>
+                </ui:repeat>
+            </div>
+        </h:panelGroup>
+
+        <section class="card" style="max-width:760px;">
+            <h:form id="formCrear">
+
+                <div class="form-group">
+                    <label for="paciente">Paciente</label>
+                    <h:selectOneMenu id="paciente" value="#{formulaBean.idPacienteSeleccionado}">
+                        <f:selectItem itemValue="#{null}" itemLabel="-- Seleccione --"/>
+                        <f:selectItems value="#{formulaBean.pacientesDisponibles}" var="p" itemValue="#{p.id}" itemLabel="#{p.nombreCompleto} (DNI #{p.dni})"/>
+                    </h:selectOneMenu>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="codigo">Código</label>
+                        <h:inputText id="codigo" value="#{formulaBean.codigoNuevo}" required="true" requiredMessage="El código es obligatorio"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="nombre">Nombre del preparado</label>
+                        <h:inputText id="nombre" value="#{formulaBean.nombre}" required="true" requiredMessage="El nombre es obligatorio"/>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="descripcion">Descripción</label>
+                    <h:inputTextarea id="descripcion" value="#{formulaBean.descripcion}" rows="2"/>
+                </div>
+
+                <div class="form-group">
+                    <label for="indicaciones">Indicaciones</label>
+                    <h:inputTextarea id="indicaciones" value="#{formulaBean.indicaciones}" rows="2"/>
+                </div>
+
+                <div class="form-group">
+                    <label for="fechaEntrega">Fecha de entrega estimada (opcional, AAAA-MM-DD)</label>
+                    <h:inputText id="fechaEntrega" value="#{formulaBean.fechaEntrega}"/>
+                </div>
+
+                <h4 class="card-subtitle">Insumos de la fórmula</h4>
+
+                <h:panelGroup id="filasPanel" layout="block">
+                    <ui:repeat value="#{formulaBean.filas}" var="fila" varStatus="st">
+                        <div class="form-row" style="align-items:flex-end;">
+                            <div class="form-group" style="flex:2;">
+                                <label for="insumo#{st.index}">Insumo</label>
+                                <h:selectOneMenu id="insumo#{st.index}" value="#{fila.idInsumo}">
+                                    <f:selectItem itemValue="" itemLabel="-- Seleccione --"/>
+                                    <f:selectItems value="#{formulaBean.insumosDisponibles}" var="i" itemValue="#{i.id}" itemLabel="#{i.nombre} (stock: #{i.stockGramos} #{i.unidad})"/>
+                                </h:selectOneMenu>
+                            </div>
+                            <div class="form-group">
+                                <label for="cantidad#{st.index}">Cantidad</label>
+                                <h:inputText id="cantidad#{st.index}" value="#{fila.cantidad}"/>
+                            </div>
+                            <div class="form-group">
+                                <h:commandButton value="Quitar" styleClass="btn btn-outline btn-sm" immediate="true">
+                                    <f:ajax execute="@this" render=":formCrear:filasPanel" listener="#{formulaBean.quitarFila(fila)}"/>
+                                </h:commandButton>
+                            </div>
+                        </div>
+                    </ui:repeat>
+
+                    <h:commandButton value="+ Agregar insumo" styleClass="btn btn-outline btn-sm" immediate="true">
+                        <f:ajax execute="@this" render=":formCrear:filasPanel" listener="#{formulaBean.agregarFila}"/>
+                    </h:commandButton>
+                </h:panelGroup>
+
+                <div class="form-actions" style="margin-top:16px;">
+                    <h:commandButton value="Guardar fórmula" action="#{formulaBean.guardarNueva}" styleClass="btn btn-primary"/>
+                    <a class="btn btn-outline" href="#{request.contextPath}/formulas_listar.xhtml">Cancelar</a>
+                </div>
+            </h:form>
+        </section>
+
+    </main>
+</div>
+</h:body>
+</html>

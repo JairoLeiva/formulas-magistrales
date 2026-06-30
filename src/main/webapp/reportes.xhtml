@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- reportes: formulas por estado, stock de insumos y pacientes con su historial. -->
+<!-- boton "exportar" descarga un .html estatico independiente con los 3 reportes. -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<h:head>
+    <title>Reportes - Fórmulas Magistrales</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+<h:body>
+<div class="layout">
+    <ui:include src="/jsp/topbar.xhtml"><ui:param name="pagina" value="reportes"/></ui:include>
+
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                <h1 class="page-title">Reportes</h1>
+                <p class="page-subtitle">Estado general del sistema</p>
+            </div>
+            <h:form>
+                <h:commandButton value="Exportar reporte (.html)" action="#{reporteBean.exportar}" styleClass="btn btn-primary"/>
+            </h:form>
+        </header>
+
+        <section class="card">
+            <h3 class="card-title">Fórmulas por estado</h3>
+            <div class="stats">
+                <div class="stat stat-proceso">
+                    <div class="stat-label">En proceso</div>
+                    <div class="stat-num">#{reporteBean.contadores['en_proceso']}</div>
+                </div>
+                <div class="stat stat-preparacion">
+                    <div class="stat-label">En preparación</div>
+                    <div class="stat-num">#{reporteBean.contadores['en_preparacion']}</div>
+                </div>
+                <div class="stat stat-listo">
+                    <div class="stat-label">Listo</div>
+                    <div class="stat-num">#{reporteBean.contadores['listo']}</div>
+                </div>
+                <div class="stat stat-entregado">
+                    <div class="stat-label">Entregado</div>
+                    <div class="stat-num">#{reporteBean.contadores['entregado']}</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h3 class="card-title">Listado de fórmulas</h3>
+            <h:panelGroup rendered="#{empty reporteBean.formulas}">
+                <p class="muted">No hay fórmulas registradas.</p>
+            </h:panelGroup>
+            <h:dataTable value="#{reporteBean.formulas}" var="f" rendered="#{not empty reporteBean.formulas}">
+                <h:column><f:facet name="header">Código</f:facet>#{f.codigo}</h:column>
+                <h:column><f:facet name="header">Nombre</f:facet>#{f.nombre}</h:column>
+                <h:column><f:facet name="header">Paciente</f:facet>#{f.nombrePaciente}</h:column>
+                <h:column><f:facet name="header">Estado</f:facet><span class="badge badge-#{f.estado}">#{f.estadoLabel}</span></h:column>
+                <h:column><f:facet name="header">Progreso</f:facet>#{f.progreso}%</h:column>
+            </h:dataTable>
+        </section>
+
+        <section class="card">
+            <h3 class="card-title">Stock de insumos</h3>
+            <h:panelGroup rendered="#{empty reporteBean.insumos}">
+                <p class="muted">No hay insumos registrados.</p>
+            </h:panelGroup>
+            <h:dataTable value="#{reporteBean.insumos}" var="i" rendered="#{not empty reporteBean.insumos}">
+                <h:column><f:facet name="header">Insumo</f:facet>#{i.nombre}</h:column>
+                <h:column><f:facet name="header">Stock</f:facet>#{i.stockGramos}</h:column>
+                <h:column><f:facet name="header">Unidad</f:facet>#{i.unidad}</h:column>
+                <h:column>
+                    <f:facet name="header">Estado</f:facet>
+                    <h:panelGroup rendered="#{i.stockGramos lt 50}"><span class="badge badge-en_proceso">Stock bajo</span></h:panelGroup>
+                    <h:panelGroup rendered="#{i.stockGramos ge 50}"><span class="badge badge-entregado">Disponible</span></h:panelGroup>
+                </h:column>
+            </h:dataTable>
+        </section>
+
+        <section class="card">
+            <h3 class="card-title">Pacientes y fórmulas asignadas</h3>
+            <h:panelGroup rendered="#{empty reporteBean.pacientes}">
+                <p class="muted">No hay pacientes registrados.</p>
+            </h:panelGroup>
+            <h:dataTable value="#{reporteBean.pacientes}" var="p" rendered="#{not empty reporteBean.pacientes}">
+                <h:column><f:facet name="header">DNI</f:facet>#{p.dni}</h:column>
+                <h:column><f:facet name="header">Nombre</f:facet>#{p.nombreCompleto}</h:column>
+                <h:column><f:facet name="header">Fórmulas</f:facet>#{reporteBean.totalFormulas(p.id)}</h:column>
+            </h:dataTable>
+        </section>
+
+    </main>
+</div>
+</h:body>
+</html>
