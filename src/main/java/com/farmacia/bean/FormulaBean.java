@@ -3,7 +3,9 @@
 // necesita recordar las filas de insumos agregadas dinamicamente entre cada postback.
 package com.farmacia.bean;
 
+import com.farmacia.dao.BitacoraDAOImpl;
 import com.farmacia.dao.FormulaDAOImpl;
+import com.farmacia.dao.IBitacoraDAO;
 import com.farmacia.dao.IFormulaDAO;
 import com.farmacia.dao.IInsumoDAO;
 import com.farmacia.dao.IPacienteDAO;
@@ -15,6 +17,7 @@ import com.farmacia.dto.InsumoDTO;
 import com.farmacia.dto.PacienteDTO;
 import com.farmacia.dto.UsuarioDTO;
 import com.farmacia.util.Validador;
+import javax.enterprise.context.SessionScoped;
 import javax.faces.view.ViewScoped;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -29,6 +32,9 @@ public class FormulaBean implements Serializable {
     private final IFormulaDAO formulaDao = new FormulaDAOImpl();
     private final IInsumoDAO insumoDao = new InsumoDAOImpl();
     private final IPacienteDAO pacienteDao = new PacienteDAOImpl();
+    // dao de bitacora (registro de actividad): se usa desde guardarNueva(), actualizarEstado()
+    // y eliminar() para dejar constancia de quien hizo que y cuando.
+    private final IBitacoraDAO bitacoraDao = new BitacoraDAOImpl();
 
     @Inject
     private SesionBean sesionBean;
@@ -175,6 +181,8 @@ public class FormulaBean implements Serializable {
             pacientesDisponibles = pacienteDao.listar();
             return null;
         }
+        bitacoraDao.registrar(logueado.getNombreCompleto(), "crear_formula",
+                "Se creó la fórmula " + f.getCodigo() + " (" + f.getNombre() + ")");
         return "formula_detalle?faces-redirect=true&id=" + f.getId();
     }
 
@@ -213,7 +221,7 @@ public class FormulaBean implements Serializable {
 
     // cambia el estado y progreso desde formula_detalle.xhtml
     // aqui reviso si el dao pudo actualizar, porque antes no se revisaba y por eso
-    // parecia que "actualizar" no hacia nada.
+    // parecia que "actualizar" no hacia nada. si sale bien, registro en la bitacora.
     public String actualizarEstado() {
         errores = new ArrayList<>();
         if (id == null) return "formulas_listar?faces-redirect=true";
@@ -230,6 +238,12 @@ public class FormulaBean implements Serializable {
             return null;
         }
 
+        // guardo el estado/progreso de ANTES del cambio (formula ya viene cargada desde
+        // cargarVer al entrar a la pantalla) para poder registrar en la bitacora de donde
+        // a donde paso, no solo el valor nuevo.
+        String estadoAnterior = formula != null ? formula.getEstado() : null;
+        int progresoAnterior = formula != null ? formula.getProgreso() : -1;
+
         boolean ok = formulaDao.actualizarEstado(id, estadoNuevo, progreso);
         if (!ok) {
             String detalle = formulaDao.getUltimoError();
@@ -237,12 +251,24 @@ public class FormulaBean implements Serializable {
             formula = formulaDao.buscarPorId(id);
             return null;
         }
+        String codigoFormula = formula != null ? formula.getCodigo() : ("#" + id);
+        bitacoraDao.registrar(sesionBean.getUsuarioLogueado().getNombreCompleto(), "cambiar_estado",
+                "Fórmula " + codigoFormula + ": " + estadoAnterior + " (" + progresoAnterior + "%) -> "
+                        + estadoNuevo + " (" + progreso + "%)");
         return "formula_detalle?faces-redirect=true&id=" + id;
     }
 
     // elimina una formula, se llama desde el listado o el detalle
     public String eliminar(int idBorrar) {
-        formulaDao.eliminar(idBorrar);
+        // busco el codigo ANTES de borrar, porque despues del delete ya no hay como
+        // consultarlo (y un log que solo diga "se elimino el id 7" es poco util).
+        FormulaDTO borrada = formulaDao.buscarPorId(idBorrar);
+        boolean ok = formulaDao.eliminar(idBorrar);
+        if (ok) {
+            String codigoFormula = borrada != null ? borrada.getCodigo() : ("#" + idBorrar);
+            bitacoraDao.registrar(sesionBean.getUsuarioLogueado().getNombreCompleto(), "eliminar_formula",
+                    "Se eliminó la fórmula " + codigoFormula);
+        }
         return "formulas_listar?faces-redirect=true";
     }
 

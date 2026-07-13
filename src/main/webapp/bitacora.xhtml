@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- bitacora: registro de actividad. muestra quien hizo que y cuando (crear formula,
+     cambiar estado, eliminar formula). se llena sola desde FormulaBean, esta pantalla
+     solo lee y muestra, mas reciente primero. -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<f:metadata>
+    <f:viewAction action="#{bitacoraBean.cargarBitacora}"/>
+</f:metadata>
+<h:head>
+    <title>Bitácora - Fórmulas Magistrales</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+<h:body>
+<div class="layout">
+    <ui:include src="/jsp/topbar.xhtml"><ui:param name="pagina" value="bitacora"/></ui:include>
+
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                <h1 class="page-title">Bitácora de actividad</h1>
+                <p class="page-subtitle">Últimos 100 registros, más reciente primero</p>
+            </div>
+        </header>
+
+        <section class="card">
+            <h:panelGroup rendered="#{empty bitacoraBean.registros}">
+                <p class="muted">Todavía no hay actividad registrada.</p>
+            </h:panelGroup>
+
+            <h:dataTable value="#{bitacoraBean.registros}" var="b" rendered="#{not empty bitacoraBean.registros}">
+                <h:column><f:facet name="header">Fecha</f:facet>#{b.fecha}</h:column>
+                <h:column><f:facet name="header">Usuario</f:facet>#{b.usuario}</h:column>
+                <h:column>
+                    <f:facet name="header">Acción</f:facet>
+                    <span class="badge badge-en_proceso">#{b.accionLabel}</span>
+                </h:column>
+                <h:column><f:facet name="header">Detalle</f:facet>#{b.descripcion}</h:column>
+            </h:dataTable>
+        </section>
+
+    </main>
+</div>
+</h:body>
+</html>

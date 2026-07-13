@@ -26,6 +26,7 @@
         <div class="nav-group">
             <a href="#{request.contextPath}/insumos.xhtml" class="nav-item #{pagina == 'insumos' ? 'active' : ''}">#{msg['nav.insumos']}</a>
             <a href="#{request.contextPath}/reportes.xhtml" class="nav-item #{pagina == 'reportes' ? 'active' : ''}">#{msg['nav.reportes']}</a>
+            <a href="#{request.contextPath}/bitacora.xhtml" class="nav-item #{pagina == 'bitacora' ? 'active' : ''}">#{msg['nav.bitacora']}</a>
             <h:panelGroup rendered="#{sesionBean.admin}">
                 <a href="#{request.contextPath}/usuarios.xhtml" class="nav-item #{pagina == 'usuarios' ? 'active' : ''}">#{msg['nav.usuarios']}</a>
             </h:panelGroup>
