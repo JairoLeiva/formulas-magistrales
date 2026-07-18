@@ -19,21 +19,13 @@
     </properties>
 
     <dependencies>
+        <!-- se usa para el Filter de sesion (SesionFilter) y para tomar el HttpServletResponse
+             crudo en ReporteBean.exportar(). ya no se usan JSP/JSTL: se quitaron esas 2
+             dependencias porque quedaron sin uso despues de migrar todo a JSF + Facelets. -->
         <dependency>
             <groupId>javax.servlet</groupId>
             <artifactId>javax.servlet-api</artifactId>
             <version>4.0.1</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>javax.servlet</groupId>
-            <artifactId>jstl</artifactId>
-            <version>1.2</version>
-        </dependency>
-        <dependency>
-            <groupId>javax.servlet.jsp</groupId>
-            <artifactId>javax.servlet.jsp-api</artifactId>
-            <version>2.3.3</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
