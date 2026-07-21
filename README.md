@@ -48,6 +48,3 @@ Estas cuatro cosas no las pidió el curso, las agregué yo porque le vi sentido 
 2. Revisar el usuario y clave de conexión en `Conexion.java` si el tuyo es distinto.
 3. Compilar con `mvn package` y desplegar el `.war` en Tomcat 9.
 4. Entrar con el usuario `jairo` y clave `jairo123`.
-
-Nota: las contraseñas están guardadas en texto plano a propósito, porque es un proyecto
-académico y no un sistema en producción.
