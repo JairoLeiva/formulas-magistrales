@@ -1,7 +1,6 @@
 # Sistema de Fórmulas Magistrales Dermatológicas
 
-Proyecto para el curso de Desarrollo Web Integrado (Sección 47079, profesora Luz Teresa
-Morales Vega) en la UTP.
+Proyecto para el curso de Desarrollo Web Integrado 
 
 ## Qué hace
 
